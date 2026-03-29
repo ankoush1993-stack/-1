@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+function saveData(){
+  localStorage.setItem("data", JSON.stringify(data));
+}
+
+function addCustomer(){
+  let name = document.getElementById("name").value;
+  if(!name) return;
+
+  data.customers.push(name);
+  saveData();
+  render();
+}
+
+function render(){
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.customers.forEach(c=>{
+    let li = document.createElement("li");
+    li.textContent = c;
+    list.appendChild(li);
+  });
+}
+
+render();
+
+// ====== manifest.json ======
+{
+  "name": "نظام المبيعات",
+  "short_name": "المبيعات",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "icons": []
+}
+
+// ====== service-worker.js ======
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open('app').then(cache => {
+      return cache.addAll(['./','./index.html','./renderer.js']);
+    })
+  );
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(res => res || fetch(e.request))
+  );
+});
